@@ -68,7 +68,11 @@ def chaotic_key_stream(
     transient: int = DEFAULT_TRANSIENT,
     seed: int | None = None,
 ) -> np.ndarray:
-    """Extract uint8 bytes from bits 32–39 of a 40-bit fixed-point state."""
+    """Return the low byte of ``floor(state * 2**40)`` for each state.
+
+    This is fractional-bit positions 33-40 after the binary point (the least
+    significant byte of the 40-bit fixed-point value), not "bits 32-39".
+    """
     sequence = logistic_sequence(length, x0=x0, r=r, transient=transient, seed=seed)
     # 0 <= state <= 1, so scaling by 2**40 is bounded and fits uint64.
     # Taking the low byte of this fixed-point integer avoids direct x*255

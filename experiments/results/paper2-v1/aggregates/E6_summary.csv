@@ -1,0 +1,7 @@
+scheme,cases,trials,rejected
+A,12,240,240
+B,12,240,240
+C,12,240,240
+D,12,240,240
+AES-256-GCM,6,222,222
+AES-256-GCM-SIV,6,222,222

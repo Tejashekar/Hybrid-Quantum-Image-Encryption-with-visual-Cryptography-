@@ -1,0 +1,2 @@
+experiment,hkdf_bits_supplied,x0_entropy_upper_bound_bits,seed_mod_1000_bits,stream_seed_entropy_upper_bound_bits,note,samples,stream_length,x0_vs_1_minus_x0_identical,seed_vs_seed_plus_1000_identical
+E8,128,54.0,9.966,63.965,upper bound; the f(x)=f(1-x) symmetry and float rounding can only lower it,1000,256,530,1000

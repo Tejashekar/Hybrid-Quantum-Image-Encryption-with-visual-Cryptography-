@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image, PngImagePlugin
 from flask import (
     Flask,
+    abort,
     flash,
     jsonify,
     redirect,
@@ -584,6 +585,11 @@ def api_encrypt():
             changed = original.copy(); changed[0, 0] ^= np.uint8(1)
             differential = _api_direct_encrypt(changed, label, config, secret_key, nonce=nonce)
         metrics = _api_metrics(original, ciphertext, differential=differential)
+        if differential is not None:
+            # Audit C2: this one-bit plaintext comparison reuses the SAME nonce. It is a
+            # structural diagnostic of the fixed-(key, nonce) affine map, not a security measure;
+            # the differential ciphertext is never stored or returned.
+            metrics["differential_nonce_policy"] = "same-nonce diagnostic (not a security measure)"
         metrics["encryption_time_ms"] = encryption_ms
         if label == "E":
             metrics.update(calculate_storage_metrics(original, ciphertext, shares))
@@ -697,13 +703,29 @@ def api_experiment_results():
 # Static file serving
 # ---------------------------------------------------------------------------
 
+def _session_artifact_names() -> set[str]:
+    """Filenames created for the current browser session (audit C4)."""
+    names = {session.get(key) for key in (
+        "api_original_filename", "api_processed_filename", "api_encrypted_filename",
+        "api_reconstructed_filename", "api_decrypted_filename",
+        "original_filename", "processed_filename", "encrypted_filename",
+        "share1_filename", "share2_filename", "reconstructed_filename", "decrypted_filename",
+    )}
+    names.update(session.get("api_share_filenames", []) or [])
+    return {name for name in names if isinstance(name, str) and name and not name.endswith(".npy")}
+
+
 @app.route("/output/<path:filename>")
 def serve_output_file(filename: str):
+    if filename not in _session_artifact_names():
+        abort(404)
     return send_from_directory(OUTPUT_DIR, filename)
 
 
 @app.route("/input/<path:filename>")
 def serve_input_file(filename: str):
+    if filename not in _session_artifact_names():
+        abort(404)
     return send_from_directory(INPUT_DIR, filename)
 
 

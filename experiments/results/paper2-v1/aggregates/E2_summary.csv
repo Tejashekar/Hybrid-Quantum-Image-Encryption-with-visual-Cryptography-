@@ -1,0 +1,7 @@
+scheme,keys,quadruples,nonzero_residuals,flips,mean_changed_byte_fraction,min_changed_byte_fraction,mean_distinct_xor_values,max_distinct_xor_values
+A,10,200,0,128.0,0.0009765625,0.0009765625,1.0,1.0
+B,10,200,0,128.0,1.0,1.0,2.0,2.0
+C,10,200,0,128.0,1.0,1.0,2.0,2.0
+D,10,200,0,128.0,1.0,1.0,2.0,2.0
+AES-256-GCM,10,200,0,128.0,0.0009765625,0.0009765625,1.0,1.0
+AES-256-GCM-SIV,10,200,200,128.0,0.9962310791015625,0.9895833333333334,250.28385416666666,254.66666666666666

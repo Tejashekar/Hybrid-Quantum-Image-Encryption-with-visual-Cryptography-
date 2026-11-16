@@ -22,6 +22,21 @@ The main 128×128 workflow remains a classical simulation of quantum-inspired tr
 
 For A–E, each encryption generates a fresh 16-byte public nonce. Key-separated HKDF material supplies each configuration's required keyed bytes; B–E also use nonce-bound Logistic material for the dense GF(256) diffusion and transformations. The dense transform uses polynomial `0x11B`. Ciphertext artifacts do not store masks, scalars, controls, or key streams. Configuration A remains the classical XOR baseline.
 
+## Paper 2: structural cryptanalysis and matched-AEAD evaluation (2026-11-16)
+
+- **Affine structure.** For a fixed key and nonce, every configuration A–D is GF(2)-affine: E(P) = D(M(π(P))) ⊕ b. The quantum-inspired operations contribute only per-pixel linear bit maps. See [PAPER2_AFFINE_LEMMA.md](docs/research/PAPER2_AFFINE_LEMMA.md).
+- **Nonce reuse is a complete break.** `research/attack.py` recovers an equivalent decryptor for A–D, and for AES-256-GCM, from 10 + ⌈log₂ n⌉ chosen plaintexts under one reused nonce. With the public Arnold permutation, D needs only 10. AES-256-GCM-SIV resists the attack.
+- **No security benefit from the QI layers.** Under unique nonces, no measured statistic separates B–D from A or from AES. The quantum-inspired layers add no measured security property.
+- **Results and reruns.** Results are in `experiments/results/paper2-v1/`; methodology and full results are in [PAPER2_EVALUATION.md](docs/research/PAPER2_EVALUATION.md). To rerun: `python -m experiments.paper2_evaluation --output-dir <new dir>`.
+- **Callers must never reuse a nonce with the same key.** The API accepts caller-supplied nonces for reproducibility but does not detect reuse.
+
+Audit fixes in this revision. None of them changes the encryption function.
+- `decrypt_image` rejects a config that differs from the authenticated metadata. Previously it returned a silently wrong image after a valid tag.
+- The Flask API no longer caches secret keys server-side: `/api/reconstruct` requires `secret_key_hex` on every request.
+- `/input` and `/output` serve only the current session's files.
+- The same-nonce NPCR/UACI shown in the UI is labelled as a structural diagnostic.
+- Pinned environment: `requirements-lock.txt`.
+
 ## Secret-key model (artifact format 5)
 
 The active A–E research API requires a caller-supplied **32-byte (256-bit) secret key**. It is combined with a separate public 16-byte nonce through HKDF-SHA-256 (RFC 5869). Key separation uses the domain labels `QCRYPT diffusion`, `QCRYPT chaotic`, `QCRYPT scalar`, `QCRYPT xor`, `QCRYPT sharing`, and `QCRYPT authentication`; public configuration and dimensions are included as derivation context. Candidate-3's `c` is derived from the scalar domain as `2 + (byte mod 254)`. The active dense diffusion does not require an IV. The key, KDF outputs, masks, and generated streams are never serialized. Version-5 artifacts carry the nonce, public configuration/version metadata, and an HMAC-SHA-256 integrity tag; versions without this authenticated metadata are explicitly rejected by the new API.

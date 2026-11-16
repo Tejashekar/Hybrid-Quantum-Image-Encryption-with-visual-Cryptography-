@@ -1,3 +1,13 @@
+"""LEGACY PLACEHOLDER — NOT NEQR AND NOT FUNCTIONAL (audit C9, 2026-11-16).
+
+This prototype is not imported by the pipeline, tests, or experiments. It does
+not implement the NEQR representation (Zhang et al., 2013): it marks pixels
+``> 0`` with single X gates, imports ``Aer``/``execute`` which were removed in
+Qiskit 1.0, and ``neqr_encode_numpy`` uses ``np`` without importing it. It is
+retained only for history and must not be cited as an NEQR implementation.
+"""
+
+
 def neqr_encode_qiskit(image_matrix):
     # This function builds the NEQR quantum circuit for small images (≤8×8)
     from qiskit import QuantumCircuit, Aer, transpile, assemble, execute

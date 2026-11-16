@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import json
 import numbers
 
 import numpy as np
@@ -199,8 +200,38 @@ def encrypt_image(image, config: IntegratedPipelineConfig, secret_key: bytes, *,
     return EncryptedImage(ciphertext, metadata, nonce, tag, configuration)
 
 
+# Fields that label an artifact but do not parameterize inversion; they are
+# compared when present and tolerated when a caller-supplied public_config omits them.
+_DESCRIPTIVE_FIELDS = frozenset({"algorithm_version"})
+
+
+def _canonical(value) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def require_metadata_matches_config(metadata, config: IntegratedPipelineConfig) -> None:
+    """Reject inversion parameters that differ from the authenticated metadata.
+
+    The HMAC tag authenticates ``metadata``, but inversion uses ``config``. Every
+    field of ``config.to_dict()`` must therefore appear in ``metadata`` with an
+    identical canonical-JSON value; otherwise a valid tag would be followed by a
+    silently wrong plaintext (audit finding C1, 2026-11-16).
+    """
+    if not isinstance(metadata, dict):
+        raise ValueError("artifact metadata must be a dictionary")
+    expected = config.to_dict()
+    mismatched = sorted(
+        key for key, value in expected.items()
+        if (key not in metadata and key not in _DESCRIPTIVE_FIELDS)
+        or (key in metadata and _canonical(metadata[key]) != _canonical(value))
+    )
+    if mismatched:
+        raise ValueError("decryption config does not match authenticated artifact metadata: "
+                         + ", ".join(mismatched))
+
+
 def decrypt_image(encrypted: EncryptedImage, config: IntegratedPipelineConfig, secret_key: bytes) -> np.ndarray:
-    """Authenticate, then invert the configured classical pipeline."""
+    """Authenticate, check config against authenticated metadata, then invert."""
     secret_key = validate_secret_key(secret_key)
     if not isinstance(encrypted, EncryptedImage):
         raise ValueError("encrypted must be EncryptedImage with nonce metadata")
@@ -208,6 +239,7 @@ def decrypt_image(encrypted: EncryptedImage, config: IntegratedPipelineConfig, s
         raise ValueError("ciphertext shape does not match config.image_shape")
     verify_artifact_auth_tag(secret_key, encrypted.nonce, encrypted.configuration,
                              encrypted.metadata, encrypted.ciphertext, encrypted.auth_tag)
+    require_metadata_matches_config(encrypted.metadata, config)
     context = encrypted.metadata
     if encrypted.configuration == "A":
         xor_key = derive_xor_key(
