@@ -1,0 +1,30 @@
+{
+  "captured_utc": "2026-11-16T17:48:51.117499+00:00",
+  "git_head": "0951fe3255d2a41a0ef002775ad8ef106778c0ab",
+  "git_dirty_paths": [
+    "M README.md",
+    " M app.py",
+    " M frontend/README.md",
+    " M frontend/next.config.ts",
+    " M frontend/src/app/globals.css",
+    " M frontend/src/app/page.tsx",
+    " M frontend/src/lib/api.ts",
+    "?? docs/implementation(1).zip",
+    "?? experiments/paper2_published.py",
+    "?? experiments/results/paper2-published-v1/",
+    "?? research/published_schemes.py",
+    "?? tests/test_published_schemes.py"
+  ],
+  "source_sha256": {
+    "research/published_schemes.py": "2e4c178c0f1ace760566adefb2cec18840e61f91f96b35ec4fd518062276cc54",
+    "research/attack.py": "1c302f5fdee5b9a6d1286a24b12466de9942f00ca9971fa5b3b1886d3136b752",
+    "experiments/paper2_published.py": "ba3b9e982a41e4407d6e38aecbfc243e9b1173844bc6f06dae2cc417f2a25509"
+  },
+  "scheme_reference": "NEQRX arXiv:2204.07996v3 (Algorithms 2-3, Eq. 3); Liang, Tao & Zhou, QIP 15 (2016)",
+  "faithfulness_check": "reproduces the paper's worked example [255,0,200,100] -> [213,37,237,78]",
+  "key_policy": "public SHA-256-derived test keys (random_neqrx_key); no nonce exists in the scheme",
+  "host": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+  }
+}

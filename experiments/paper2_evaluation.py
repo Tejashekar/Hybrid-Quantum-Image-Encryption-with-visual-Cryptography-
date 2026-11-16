@@ -47,6 +47,7 @@ from src.quantum_encryption import arnold_scramble
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET_DIR = REPO_ROOT / "experiments" / "real-input-7"
+EXTRA_IMAGE_DIRS: list[Path] = []
 DEFAULT_OUTPUT = REPO_ROOT / "experiments" / "results" / "paper2-v1"
 MASTER_SEED = 20261116
 EVAL_SIZE = 128
@@ -97,6 +98,16 @@ def dataset(size: int) -> list[dict]:
     for name, image in synthetic_images(size).items():
         rows.append({"image_id": f"synthetic-{name}", "kind": "synthetic", "independent": False,
                      "image": image})
+    # Extra real-image directories are appended last so the first entries (and the
+    # test keys indexed by position) stay identical to a run without them.
+    seen = {row["image_id"] for row in rows}
+    for directory in EXTRA_IMAGE_DIRS:
+        for record in unique_dataset_records(directory, target_size=size):
+            image_id = f"real-{record['content_hash'][:12]}"
+            if image_id not in seen:
+                seen.add(image_id)
+                rows.append({"image_id": image_id, "kind": "real", "independent": True,
+                             "source": Path(directory).name, "image": record["processed"]})
     return rows
 
 
@@ -361,7 +372,9 @@ def provenance() -> dict:
         "git_dirty_paths": _git("status", "--porcelain").splitlines(),
         "source_sha256": {str(path.relative_to(REPO_ROOT)).replace("\\", "/"): hashlib.sha256(path.read_bytes()).hexdigest()
                           for path in files},
-        "dataset": {"directory": "experiments/real-input-7", "independent_real_images": 5,
+        "dataset": {"directory": "experiments/real-input-7",
+                    "extra_image_dirs": [str(Path(d)).replace("\\", "/") for d in EXTRA_IMAGE_DIRS],
+                    "independent_real_images": sum(1 for e in dataset(16) if e["kind"] == "real"),
                     "synthetic_images": len(synthetic_images(8)),
                     "note": "synthetic images are structured probes, not independent natural-image samples"},
         "host": {"os": platform.platform(), "cpu": _cpu_model(), "python": platform.python_version()},
@@ -391,7 +404,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--only", nargs="*", choices=sorted(EXPERIMENTS))
+    parser.add_argument("--extra-image-dir", type=Path, action="append", default=[],
+                        help="additional real-image directory, deduplicated by decoded content")
     args = parser.parse_args()
+    EXTRA_IMAGE_DIRS.extend(args.extra_image_dir)
     output = args.output_dir
     if output.exists():
         raise SystemExit(f"refusing to overwrite existing results directory: {output}")

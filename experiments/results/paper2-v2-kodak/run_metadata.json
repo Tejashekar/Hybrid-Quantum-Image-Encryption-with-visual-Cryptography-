@@ -1,0 +1,75 @@
+{
+  "captured_utc": "2026-11-16T18:56:11.667059+00:00",
+  "master_seed": 20261116,
+  "key_policy": "public SHA-256-derived test keys/nonces (see derived_bytes); not the private Phase-6 key",
+  "git_head": "0951fe3255d2a41a0ef002775ad8ef106778c0ab",
+  "git_branch": "phase2-implementation",
+  "git_dirty_paths": [
+    "M README.md",
+    " M app.py",
+    " M docs/research/PAPER2_EVALUATION.md",
+    " M experiments/paper2_evaluation.py",
+    " M frontend/README.md",
+    " M frontend/next.config.ts",
+    " M frontend/src/app/globals.css",
+    " M frontend/src/app/page.tsx",
+    " M frontend/src/lib/api.ts",
+    "?? docs/implementation(1).zip",
+    "?? docs/research/PAPER2_LITERATURE.md",
+    "?? experiments/kodak-24/",
+    "?? experiments/manifests/kodak-24.json",
+    "?? experiments/paper2_published.py",
+    "?? experiments/results/paper2-published-v1/",
+    "?? research/published_schemes.py",
+    "?? tests/test_published_schemes.py"
+  ],
+  "source_sha256": {
+    "experiments/dataset_manifest.py": "3bfbfc838ab3baa0d6102aa1d609bd29a0feb632e677dfa2949ef48a7d22208f",
+    "experiments/paper2_evaluation.py": "72059db5e898371335f21732bf083695eeb6016218598cf7d675a49b2142e2c2",
+    "requirements-lock.txt": "2ae02e13ace33126ca83dbce845f40f8c1d5686cbdf282722bd832247eec3d08",
+    "research/__init__.py": "d60877dd290aecfa57d688366f6e7c2e8e7d37a7ab76cf7fc28a4da5a2e52a68",
+    "research/attack.py": "1c302f5fdee5b9a6d1286a24b12466de9942f00ca9971fa5b3b1886d3136b752",
+    "research/published_schemes.py": "2e4c178c0f1ace760566adefb2cec18840e61f91f96b35ec4fd518062276cc54",
+    "research/schemes.py": "c348b94712e505a2e057d305e89cfc93d33b6e3f57732d92a2c53b5e29a72ddb",
+    "research/seedspace.py": "ba2ab09eea8ec3d0c58bc23bb9fcc90f6fec46dcd00a4854aed66c8d08a8b89d",
+    "research/structure.py": "30c113c7912bd34cef3921997c80ec2f7ae775245520fbe2ae727d3104358e7b",
+    "src/chaotic_key.py": "a1c0ed6fd368c6c265f627a420acbfb28d9a1a38ae66cf5f7e304989eb84bd00",
+    "src/config.py": "b5bc3ce65260b969738def3632c194f3c4b3ad8e76a89f18f479f0896a4d630d",
+    "src/decryption.py": "e1716be3c2cbc06a0ac380e15f9dae8fad2f193fad212a1a7602aa3402171ca9",
+    "src/diffusion.py": "5d720986f85fa7fab177a9e5e1c5d2e7df3e9727ae6d155ef6ae94fd267d369d",
+    "src/key_derivation.py": "fe74f6b7be56ec68ed77e8c3ed05ef1f921be47172e2ad0aaed619af4b61b3dc",
+    "src/metrics.py": "c959c66d9ab6c9ccca0b8f077298c54a1e9d00ff31c48bdaf905b468c6e8ad72",
+    "src/neqr_encoder.py": "8ba6462256d6037647e0dcbd3665bde95af741a87e0e18e77ad470ccfe460416",
+    "src/pipeline.py": "ce9ec208c3964d9a121687eb7ce7010da0f9097bcb9b0c2dac832ba6ae284b2a",
+    "src/preprocessing.py": "2d2da029915456680ed858b8ef5cc500a6136c549e5886660f9442dabfcec378",
+    "src/qiskit_validation.py": "f28664b7cd255deb2066743bcbbec5fe51a23c9ec6c30e4edf92038b7f72ff74",
+    "src/quantum_encryption.py": "6acdfdab912529a23f9c3e7175c662bae128a8921cea10dd0ca1c5e751965834",
+    "src/utils.py": "854a72196eb25084202a3eacdcb1fa485d7d93899d8c1ea8da8e22255d55642e",
+    "src/visual_cryptography.py": "bf12137717ef0d0978cc21e93eec41f0b10f1843e447197646b92a89ffdbb9ab"
+  },
+  "dataset": {
+    "directory": "experiments/real-input-7",
+    "extra_image_dirs": [
+      "experiments/kodak-24"
+    ],
+    "independent_real_images": 29,
+    "synthetic_images": 15,
+    "note": "synthetic images are structured probes, not independent natural-image samples"
+  },
+  "host": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "python": "3.11.9"
+  },
+  "versions": {
+    "numpy": "2.4.2",
+    "opencv": "4.13.0",
+    "scipy": "1.17.1",
+    "cryptography": "46.0.3"
+  },
+  "wu_critical_values_n16384": {
+    "npcr_min": 99.5292169004512,
+    "uaci_low": 33.10121110520426,
+    "uaci_high": 33.82587222812908
+  }
+}

@@ -14,6 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
+from scipy.stats import binomtest, chi2_contingency  # noqa: E402
 
 SCHEMES = ["A", "B", "C", "D", "AES-256-GCM", "AES-256-GCM-SIV"]
 # Validated categorical palette (dataviz reference instance, light mode), fixed order.
@@ -43,43 +44,67 @@ def _markdown(frame: pd.DataFrame) -> str:
     return "\n".join([header, rule, *body])
 
 
-def summarise(results: Path) -> dict:
+def _wilson(k: int, n: int) -> tuple[float, float]:
+    ci = binomtest(int(k), int(n)).proportion_ci(method="wilson") if n else None
+    return (ci.low, ci.high) if ci else (float("nan"), float("nan"))
+
+
+def summarise(results: Path, real_only: bool = False) -> dict:
+    """Summarise whichever experiment CSVs exist; ``real_only`` keeps independent real images."""
+    def load(name: str) -> pd.DataFrame | None:
+        path = results / f"{name}.csv"
+        if not path.exists():
+            return None
+        frame = pd.read_csv(path)
+        if real_only and "kind" in frame.columns:
+            frame = frame[frame["kind"] == "real"]
+        return frame
+
     out = {}
-    e1 = pd.read_csv(results / "E1_attack_recovery.csv")
-    out["E1"] = (e1.groupby(["scheme", "permutation_mode", "size"])
-                 .agg(trials=("trial", "count"), model_applies=("model_applies", "mean"),
-                      exact_recovery_rate=("victim_exact_recovery", "mean"),
-                      chosen_plaintexts=("chosen_plaintexts", "max"),
-                      median_attack_s=("attack_seconds", "median")).reset_index())
-    e2 = pd.read_csv(results / "E2_structure.csv")
-    profile_cols = [c for c in e2.columns if c.startswith("profile32_")]
-    out["E2"] = (e2.groupby("scheme").agg(keys=("key_index", "count"),
-                                          quadruples=("affine_quadruples", "sum"),
-                                          nonzero_residuals=("nonzero_affine_residuals", "sum"),
-                                          **{c.replace("profile32_", ""): (c, "mean") for c in profile_cols})
-                 .reindex(SCHEMES).reset_index())
-    e3 = pd.read_csv(results / "E3_differential_policy.csv")
-    out["E3"] = (e3.groupby(["scheme", "nonce_policy", "xor_delta"])
+    if (e1 := load("E1_attack_recovery")) is not None:
+        out["E1"] = (e1.groupby(["scheme", "permutation_mode", "size"])
+                     .agg(trials=("trial", "count"), model_applies=("model_applies", "mean"),
+                          exact_recovery_rate=("victim_exact_recovery", "mean"),
+                          chosen_plaintexts=("chosen_plaintexts", "max"),
+                          median_attack_s=("attack_seconds", "median")).reset_index())
+    if (e2 := load("E2_structure")) is not None:
+        profile_cols = [c for c in e2.columns if c.startswith("profile32_")]
+        out["E2"] = (e2.groupby("scheme").agg(keys=("key_index", "count"),
+                                              quadruples=("affine_quadruples", "sum"),
+                                              nonzero_residuals=("nonzero_affine_residuals", "sum"),
+                                              **{c.replace("profile32_", ""): (c, "mean") for c in profile_cols})
+                     .reindex(SCHEMES).reset_index())
+    if (e3 := load("E3_differential_policy")) is not None:
+        table = (e3.groupby(["scheme", "nonce_policy", "xor_delta"])
                  .agg(images=("image_id", "count"), npcr_mean=("npcr", "mean"), uaci_mean=("uaci", "mean"),
                       uaci_sd=("uaci", "std"), max_distinct_xor_values=("distinct_xor_values", "max"),
                       wu_joint_pass=("wu_joint_pass", "sum")).reset_index())
-    e4 = pd.read_csv(results / "E4_statistics.csv")
-    stats = e4.groupby("scheme").agg(
-        rows=("entropy_bits", "count"), entropy_mean=("entropy_bits", "mean"),
-        corr_h_abs_mean=("corr_horizontal", lambda s: s.abs().mean()),
-        chi2_p_below_001=("chi2_histogram_p", lambda s: int((s < 0.01).sum())),
-        freq_p_below_001=("sp800_22_frequency_p", lambda s: int((s < 0.01).sum())),
-        runs_p_below_001=("sp800_22_runs_p", lambda s: int((s < 0.01).sum())))
-    out["E4"] = stats.reindex(SCHEMES).reset_index()
-    e5 = pd.read_csv(results / "E5_key_sensitivity.csv")
-    out["E5"] = (e5.groupby("scheme").agg(flips=("key_bit", "count"), npcr_mean=("npcr", "mean"),
-                                          uaci_mean=("uaci", "mean"), wu_joint_pass=("wu_joint_pass", "sum"))
-                 .reindex(SCHEMES).reset_index())
-    e6 = pd.read_csv(results / "E6_tamper.csv")
-    out["E6"] = (e6.groupby("scheme").agg(cases=("case", "count"), trials=("trials", "sum"),
-                                          rejected=("rejected", "sum")).reindex(SCHEMES).reset_index())
-    out["E7"] = pd.read_csv(results / "E7_performance.csv")
-    out["E8"] = pd.read_csv(results / "E8_seedspace.csv")
+        bounds = [_wilson(k, n) for k, n in zip(table["wu_joint_pass"], table["images"])]
+        table["wu_pass_ci95_low"] = [b[0] for b in bounds]
+        table["wu_pass_ci95_high"] = [b[1] for b in bounds]
+        out["E3"] = table
+        fresh = e3[e3["nonce_policy"] == "fresh_nonce"]
+        contingency = pd.crosstab(fresh["scheme"], fresh["wu_joint_pass"])
+        out["E3_fresh_nonce_independence"] = pd.DataFrame([{
+            "test": "chi-square independence of Wu joint pass vs scheme, fresh nonces, both deltas",
+            "rows": int(len(fresh)), "p_value": float(chi2_contingency(contingency)[1])}])
+    if (e4 := load("E4_statistics")) is not None:
+        out["E4"] = e4.groupby("scheme").agg(
+            rows=("entropy_bits", "count"), entropy_mean=("entropy_bits", "mean"),
+            corr_h_abs_mean=("corr_horizontal", lambda s: s.abs().mean()),
+            chi2_p_below_001=("chi2_histogram_p", lambda s: int((s < 0.01).sum())),
+            freq_p_below_001=("sp800_22_frequency_p", lambda s: int((s < 0.01).sum())),
+            runs_p_below_001=("sp800_22_runs_p", lambda s: int((s < 0.01).sum()))).reindex(SCHEMES).reset_index()
+    if (e5 := load("E5_key_sensitivity")) is not None:
+        out["E5"] = (e5.groupby("scheme").agg(flips=("key_bit", "count"), npcr_mean=("npcr", "mean"),
+                                              uaci_mean=("uaci", "mean"), wu_joint_pass=("wu_joint_pass", "sum"))
+                     .reindex(SCHEMES).reset_index())
+    if (e6 := load("E6_tamper")) is not None:
+        out["E6"] = (e6.groupby("scheme").agg(cases=("case", "count"), trials=("trials", "sum"),
+                                              rejected=("rejected", "sum")).reindex(SCHEMES).reset_index())
+    for name, label in (("E7_performance", "E7"), ("E8_seedspace", "E8")):
+        if (frame := load(name)) is not None:
+            out[label] = frame
     return out
 
 
@@ -127,20 +152,28 @@ def figure_performance(e7: pd.DataFrame, path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--results-dir", type=Path, default=Path("experiments/results/paper2-v1"))
+    parser.add_argument("--real-only", action="store_true",
+                        help="restrict E3-E5 summaries to independent real images")
     args = parser.parse_args()
     results = args.results_dir
-    aggregates = results / "aggregates"
+    aggregates = results / ("aggregates-real-only" if args.real_only else "aggregates")
     aggregates.mkdir(exist_ok=True)
-    tables = summarise(results)
-    lines = ["# paper2-v1 aggregate tables", "", "Generated by `experiments/paper2_aggregate.py` from the CSVs in this directory.", ""]
+    tables = summarise(results, real_only=args.real_only)
+    scope = "independent real images only" if args.real_only else "all images (real + synthetic probes)"
+    lines = [f"# {results.name} aggregate tables ({scope})", "",
+             "Generated by `experiments/paper2_aggregate.py` from the CSVs in this directory.", ""]
     for name, frame in tables.items():
         frame.to_csv(aggregates / f"{name}_summary.csv", index=False)
         lines += [f"## {name}", "", _markdown(frame), ""]
     (aggregates / "TABLES.md").write_text("\n".join(lines), encoding="utf-8")
     metadata = json.loads((results / "run_metadata.json").read_text(encoding="utf-8"))
-    figure_differential(pd.read_csv(results / "E3_differential_policy.csv"),
-                        metadata["wu_critical_values_n16384"], aggregates / "fig_uaci_by_nonce_policy")
-    figure_performance(tables["E7"], aggregates / "fig_encryption_time")
+    if (results / "E3_differential_policy.csv").exists():
+        e3 = pd.read_csv(results / "E3_differential_policy.csv")
+        if args.real_only:
+            e3 = e3[e3["kind"] == "real"]
+        figure_differential(e3, metadata["wu_critical_values_n16384"], aggregates / "fig_uaci_by_nonce_policy")
+    if "E7" in tables:
+        figure_performance(tables["E7"], aggregates / "fig_encryption_time")
     print((aggregates / "TABLES.md").read_text(encoding="utf-8"))
 
 

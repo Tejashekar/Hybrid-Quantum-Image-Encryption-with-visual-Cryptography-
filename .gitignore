@@ -22,3 +22,6 @@ output/*
 paper1_evidence/
 *.aux
 *.key
+
+# Kodak test images: re-download and verify with experiments/manifests/kodak-24.json
+experiments/kodak-24/

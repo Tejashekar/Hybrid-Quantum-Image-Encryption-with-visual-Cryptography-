@@ -134,13 +134,46 @@ Host: AMD Ryzen 5 7535U, Windows, Python 3.11.9, cryptography 46.0.3.
 - x0 and 1 − x0 produced identical streams in 530/1000 samples. This holds whenever 1 − x0 is exactly representable.
 - This is an upper bound, not an attack.
 
+### E3–E5 replication on 29 independent real images (`experiments/results/paper2-v2-kodak`)
+
+**Data.** The 5 project images plus the 24-image Kodak Lossless True Color suite (`experiments/kodak-24`; SHA-256 checksums in `experiments/manifests/kodak-24.json`), run through the same preprocessing to 128×128 gray.
+- **Command:** `paper2_evaluation --extra-image-dir experiments/kodak-24 --only E3 E4 E5`.
+- **Consistency check:** the rows for the original 20 images inside this run are identical to `paper2-v1`.
+- **Summaries:** real images only, in `aggregates-real-only/`.
+
+E3 at δ = 1, n = 29 real images, Wu joint pass with Wilson 95% CI:
+
+| Scheme | Same nonce: NPCR / UACI / Wu pass | Fresh nonce: NPCR / UACI / Wu pass |
+|---|---|---|
+| A | 0.0061% / 0.000% / 0/29 (0.00–0.12) | 99.62% / 33.49% / 26/29 (0.74–0.96) |
+| B | 100% / 0.394% / 0/29 (0.00–0.12) | 99.61% / 33.47% / 24/29 (0.65–0.92) |
+| C | 100% / 15.6% (SD 20.9) / 0/29 | 99.62% / 33.44% / 27/29 (0.78–0.98) |
+| D | 100% / 9.4% (SD 15.6) / 0/29 | 99.61% / 33.49% / 27/29 (0.78–0.98) |
+| AES-256-GCM | 0.0061% / 0.000% / 0/29 | 99.63% / 33.47% / 26/29 (0.74–0.96) |
+| AES-256-GCM-SIV | 99.62% / 33.42% / 28/29 (0.83–0.99) | 99.62% / 33.52% / 28/29 (0.83–0.99) |
+
+- **Wu pass rate under fresh nonces does not depend on the scheme.** χ² test of independence over 348 rows (both deltas): p = 0.955. This is the replicated central methodological result: these tests cannot rank Q-CRYPT A–D against AES.
+- **Structural fingerprint.** For C and D under a same nonce, the UACI values cluster near 50, 25, 12.5, 6.25… %. The fixed-nonce difference is a single bit shifted by the per-pixel rotation, as Theorem 1 predicts.
+- **E4** (87 ciphertexts per scheme): mean entropy 7.9887–7.9890 bits/pixel for every scheme. At most 3 of 87 χ² and at most 2 of 87 SP 800-22 p-values per scheme fell below 0.01, consistent with chance.
+- **E5** (464 key-bit flips per scheme): NPCR 99.60–99.61% and UACI 33.45–33.47% for every scheme. Wu joint passes ranged from 408/464 (A) to 424/464 (GCM-SIV).
+
+### E9 — the attack on a published scheme: NEQRX / GAT+LM (`experiments/results/paper2-published-v1`)
+
+NEQRX (Saini et al., arXiv:2204.07996v3; IEEE TDSC 2026) implements the Liang–Tao–Zhou (QIP 2016) cipher: a logistic-keystream XOR followed by a generalized affine pixel transform. It has no nonce.
+- The classical reimplementation in `research/published_schemes.py` reproduces the paper's worked example exactly.
+- Results: N = 32, 64, 128 and 256 each gave **20/20 exact recoveries**, with 20, 22, 24 and 26 chosen images respectively. The fitted dense layer is the identity.
+- Because there is no nonce, this is the scheme's **normal use**, not misuse.
+- Extra observation: the keystream J ⊕ reverse(J) is palindromic.
+
+The TDSC journal version was not checked. Literature context is in [PAPER2_LITERATURE.md](PAPER2_LITERATURE.md).
+
 ## 5. Security limitations (remaining)
 
 1. No IND-CPA/IND-CCA proof of the deployed system. Proposition 3 is an informal hybrid argument for C only.
 2. B and D depend on a non-cryptographic generator with ≤ 64-bit seed entropy per stream.
 3. Nonce uniqueness is not enforced; a caller-supplied nonce is accepted. A misuse-resistant design (SIV-style) or nonce-reuse detection would be required for robustness.
 4. No replay protection; no side-channel evaluation.
-5. Only 5 independent real images; the synthetic images are probes, not samples. Conclusions in E1/E2 are algebraic and do not depend on the dataset. E3–E5 statistics would benefit from a larger public set (e.g. Kodak, USC-SIPI).
+5. The dataset is now 29 independent real images (§E3–E5 replication below): 5 from the project plus the 24-image Kodak suite. That is still modest for statistical generalisation. E1/E2 are algebraic and do not depend on the dataset.
 6. Performance numbers compare Python against optimised C.
 
 ## 6. Reproducibility
