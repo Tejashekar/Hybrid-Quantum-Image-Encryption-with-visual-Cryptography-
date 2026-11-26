@@ -4,6 +4,32 @@ Q-CRYPT presents a configurable hybrid image encryption and threshold sharing re
 
 The active application architecture is a **Flask backend/API with a Next.js frontend**. The 128×128 large-image workflow is a **classical simulation of quantum-inspired transformations**; it does not execute on physical quantum hardware and is not post-quantum cryptography. Threshold sharing is GF(2^8)-based, with XOR as field addition; it is computational image sharing rather than optical visual cryptography.
 
+## Configuration S: standard encryption (default)
+
+The studio's default and recommended mode, **S**, encrypts the 128×128 working image with **AES-256-GCM-SIV** (RFC 8452), a standard nonce-misuse-resistant AEAD, implemented in `src/aead_mode.py` with the `cryptography` package. It does not use the chaotic or quantum-inspired layers.
+
+- AES key: `HKDF-SHA-256(IKM = 32-byte secret key, salt = 16-byte public nonce, info = "QCRYPT aead" + public config)`. A fresh random nonce per encryption therefore gives a fresh key.
+- AEAD nonce: the first 12 bytes of the public nonce. Associated data: canonical JSON of the configuration label, nonce and public configuration, so metadata edits are rejected.
+- Artifacts use the existing v5 PNG format with `qcrypt_configuration = "S"` and the 16-byte GCM-SIV tag. A wrong key, or any changed pixel, tag, nonce or configuration byte, fails authentication.
+- Optional k-of-n sharing (2/2, 2/3, 3/5, 3/6) splits the AES ciphertext with the existing GF(2^8) scheme and HKDF-derived coefficients. Confidentiality rests on AES-256-GCM-SIV; as with E, no information-theoretic secrecy claim is made for the shares.
+- Under a repeated nonce, GCM-SIV reveals only whether two plaintexts were identical; the affine recovery attack against A–D does not apply (see Paper 2 below).
+
+Tests: `tests/test_aead_mode.py` (including a known-answer check against `AESGCMSIV` directly) and `tests/test_secure_api.py` (studio flow, shares, Decrypt tab, wrong key, tampering).
+
+## Privacy and retention
+
+The server must process images unencrypted, so it is designed to keep as little as possible:
+
+- **Originals are never stored.** `/api/upload` decodes the upload from a temporary file that is deleted before the request returns; only the 128×128 grayscale working image is kept.
+- **Session files expire.** The working image, ciphertext, shares and recovered image are deleted after `QCRYPT_ARTIFACT_TTL_SECONDS` (default 1800 = 30 minutes). A sweeper runs during normal requests, at most once a minute, and again at startup.
+- **Delete now.** `POST /api/clear` (the studio's *Delete now* control) deletes the session's files immediately.
+- **Keys never touch disk.** The 256-bit key is sent with each request and never stored, logged or returned. The legacy form routes (`/upload`, `/encrypt`, `/reconstruct`, `/metrics`), one of which saved a key file, were removed; `/input/` is no longer served.
+- **No caching.** `/api/*` and `/output/*` responses are `Cache-Control: no-store`, with `nosniff`, `no-referrer` and `X-Frame-Options: DENY` on every response.
+
+Tests: `tests/test_privacy_retention.py`.
+
+**Deploying over HTTPS** is required for these guarantees to hold on a network: serve Flask behind a TLS-terminating reverse proxy, set `QCRYPT_SECURE_COOKIES=1` (Secure session cookie) and a strong `FLASK_SECRET_KEY`. HSTS is sent automatically on HTTPS requests. The local development setup uses plain HTTP on localhost.
+
 ## Research configurations
 
 - **A** — Classical XOR baseline
@@ -41,9 +67,9 @@ Audit fixes in this revision. None of them changes the encryption function.
 
 The active A–E research API requires a caller-supplied **32-byte (256-bit) secret key**. It is combined with a separate public 16-byte nonce through HKDF-SHA-256 (RFC 5869). Key separation uses the domain labels `QCRYPT diffusion`, `QCRYPT chaotic`, `QCRYPT scalar`, `QCRYPT xor`, `QCRYPT sharing`, and `QCRYPT authentication`; public configuration and dimensions are included as derivation context. Candidate-3's `c` is derived from the scalar domain as `2 + (byte mod 254)`. The active dense diffusion does not require an IV. The key, KDF outputs, masks, and generated streams are never serialized. Version-5 artifacts carry the nonce, public configuration/version metadata, and an HMAC-SHA-256 integrity tag; versions without this authenticated metadata are explicitly rejected by the new API.
 
-The theoretical secret-key input space is 2^256 possibilities; the public nonce space is 2^128 and is not added to the secret-key size. Key length alone does not establish an effective security level, and the complete construction has not been established as conventional secure encryption. Reusing a nonce with the same key is undesirable. To reproduce experiments, set `QCRYPT_EXPERIMENT_KEY_HEX` to a fixed 64-character hex key held outside tracked files, or use the ignored `.env.phase7.local`; result metadata records only a SHA-256 key identifier. The browser UI currently has no secret-key entry, so keyed operations must use the API client or research API until the UI is extended. Never persist the key in browser storage.
+The theoretical secret-key input space is 2^256 possibilities; the public nonce space is 2^128 and is not added to the secret-key size. Key length alone does not establish an effective security level, and the complete construction has not been established as conventional secure encryption. Reusing a nonce with the same key is undesirable. To reproduce experiments, set `QCRYPT_EXPERIMENT_KEY_HEX` to a fixed 64-character hex key held outside tracked files, or use the ignored `.env.phase7.local`; result metadata records only a SHA-256 key identifier. The browser UI requires a 64-character hexadecimal key for encryption and reconstruction; it keeps that value only in the current page's memory and never persists it in browser storage.
 
-For Flask JSON endpoints, provide `secret_key_hex` (64 hex characters) on both `/api/encrypt` and `/api/reconstruct`; an optional `nonce_hex` (32 hex characters) is accepted for reproducible encryption. The key is not retained in Flask session state or returned in responses.
+For Flask JSON endpoints, provide `secret_key_hex` (64 hex characters) to `/api/encrypt`; an optional `nonce_hex` (32 hex characters) is accepted for reproducible encryption. `/api/reconstruct` also requires `secret_key_hex` on every request. The server does not cache keys between requests, does not store them in the Flask session cookie, and does not return them in responses.
 
 ## Current real-image experiment
 
@@ -91,17 +117,20 @@ For network deployment, configure a strong `FLASK_SECRET_KEY`, keep Flask debug 
 
 - `GET /api/state` — current browser session state
 - `POST /api/upload` — preprocess an explicitly supplied image to grayscale uint8 128×128
-- `POST /api/encrypt` — run A–E with the selected configuration and threshold
-- `POST /api/reconstruct` — decrypt A–D, or reconstruct and decrypt E from selected share indices
+- `POST /api/encrypt` — run S (default; `"share": true` with `k`/`n` for shares) or A–E with the selected configuration and threshold
+- `POST /api/reconstruct` — decrypt S or A–D, or reconstruct and decrypt S-with-shares or E from selected share indices
+- `POST /api/decrypt` — stateless decryption of uploaded ciphertext or share PNGs (nothing is written to disk)
+- `POST /api/clear` — delete this session's files immediately
 - `GET /api/experiment-results` — read the existing real-image JSON results
 
-Uploads must decode as supported image formats. Invalid images and unsupported thresholds return errors; the upload endpoint does not fall back to synthetic input. API images and derived outputs use the ignored `input/` and `output/` working directories for the active browser session. A successful replacement upload clears that session's prior artifacts, and startup prunes API artifacts older than 24 hours.
+Uploads must decode as supported image formats and be no larger than 25 MB. Invalid images and unsupported thresholds return errors; the upload endpoint does not fall back to synthetic input. Derived outputs use the ignored `output/` working directory for the active browser session and expire as described in *Privacy and retention*. A replacement upload clears that session's prior artifacts.
 
 ## Validation
 
-Run the existing research suite:
+Install the pinned environment (it includes `cryptography`, required by the paper-2 and configuration-S tests), then run the full suite. On 2026-11-21 it reported **360 passed**.
 
 ```powershell
+pip install -r requirements-lock.txt
 python -m pytest -q
 ```
 
@@ -116,8 +145,8 @@ npm run lint
 ## Project structure
 
 ```text
-app.py                         Flask pages and research JSON API
-src/                           Encryption, sharing, preprocessing, and metrics
+app.py                         Flask JSON API (S + research A–E), retention and privacy headers
+src/                           Encryption (aead_mode.py = configuration S), sharing, preprocessing, metrics
 tests/                         Research and integration tests
 experiments/run_experiments.py Reproducible experiment runner
 experiments/results/           Existing JSON and CSV experiment outputs
