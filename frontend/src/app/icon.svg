@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="r" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff7b70"/>
+      <stop offset=".55" stop-color="#e7473c"/>
+      <stop offset="1" stop-color="#b8261d"/>
+    </linearGradient>
+    <clipPath id="l"><circle cx="32" cy="32" r="16.2"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1a1a1a"/>
+  <circle cx="32" cy="32" r="21" stroke="url(#r)" stroke-width="4.6"/>
+  <g clip-path="url(#l)">
+    <rect x="19.85" y="19.85" width="5.4" height="5.4" rx="1" fill="#f0f0f0" fill-opacity=".35"/>
+    <rect x="26.55" y="19.85" width="5.4" height="5.4" rx="1" fill="#f0f0f0" fill-opacity=".57"/>
+    <rect x="33.25" y="19.85" width="5.4" height="5.4" rx="1" fill="#f0f0f0" fill-opacity=".8"/>
+    <rect x="39.95" y="19.85" width="5.4" height="5.4" rx="1" fill="#ff7b70"/>
+    <rect x="19.85" y="26.55" width="5.4" height="5.4" rx="1" fill="#f0f0f0" fill-opacity=".57"/>
+    <rect x="26.55" y="26.55" width="5.4" height="5.4" rx="1" fill="#f0f0f0" fill-opacity=".8"/>
+    <rect x="33.25" y="26.55" width="5.4" height="5.4" rx="1" fill="#ff7b70"/>
+    <rect x="39.95" y="26.55" width="5.4" height="5.4" rx="1" fill="#e7473c" fill-opacity=".95"/>
+    <rect x="19.85" y="33.25" width="5.4" height="5.4" rx="1" fill="#f0f0f0" fill-opacity=".8"/>
+    <rect x="26.55" y="33.25" width="5.4" height="5.4" rx="1" fill="#ff7b70"/>
+    <rect x="33.25" y="33.25" width="5.4" height="5.4" rx="1" fill="#e7473c" fill-opacity=".35"/>
+    <rect x="39.95" y="33.25" width="5.4" height="5.4" rx="1" fill="#e7473c" fill-opacity=".7"/>
+    <rect x="19.85" y="39.95" width="5.4" height="5.4" rx="1" fill="#ff7b70"/>
+    <rect x="26.55" y="39.95" width="5.4" height="5.4" rx="1" fill="#e7473c" fill-opacity=".5"/>
+    <rect x="33.25" y="39.95" width="5.4" height="5.4" rx="1" fill="#e7473c" fill-opacity=".85"/>
+    <rect x="39.95" y="39.95" width="5.4" height="5.4" rx="1" fill="#e7473c" fill-opacity=".3"/>
+  </g>
+  <path d="M47 47 L58 58 M53.2 53.2 L56.6 49.8" stroke="url(#r)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -22,6 +22,6 @@ npm run dev
 
 The Next.js rewrites proxy API and image requests to the Flask backend at `http://localhost:5000`. Open `http://localhost:5000`; Flask redirects to the frontend at `http://localhost:3000`.
 
-The active encryption/reconstruction API now requires caller-supplied `secret_key_hex` (32 bytes encoded as 64 hex characters). The current browser UI does not yet provide a key-entry flow and does not persist key material; use a direct API client or research API for keyed operations. Do not put the key in localStorage or artifact metadata. See `docs/research/PHASE7_KEY_MODEL.md` for the key and nonce model.
+The active encryption API requires caller-supplied `secret_key_hex` (32 bytes encoded as 64 hex characters). The browser UI provides an in-memory key-entry field for encryption and does not persist key material. The local single-process Flask demo holds the key in server memory for the active artifact so reconstruction uses the exact matching key without resending it. Do not put the key in localStorage or artifact metadata. See `docs/research/PHASE7_KEY_MODEL.md` for the key and nonce model.
 
 For production validation, run `npm run lint` and `npm run build`. Start the built frontend with `npm run start` while Flask is running.
