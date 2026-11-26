@@ -1,0 +1,216 @@
+{
+ "resources": {
+  "2x2": {
+   "qubits": 10,
+   "mcx": 0,
+   "controls": 2,
+   "depth_all2all": 366,
+   "cx_all2all": 217,
+   "depth_heavyhex": 635,
+   "cx_heavyhex": 496,
+   "transpile_s": 0.017401456832885742,
+   "mc_gates": 37
+  },
+  "4x4": {
+   "qubits": 12,
+   "mcx": 134,
+   "controls": 4,
+   "depth_all2all": 4829,
+   "cx_all2all": 1935,
+   "depth_heavyhex": 7871,
+   "cx_heavyhex": 5833,
+   "transpile_s": 0.12489962577819824,
+   "mc_gates": 135
+  },
+  "8x8": {
+   "qubits": 14,
+   "mcx": 471,
+   "controls": 6,
+   "depth_all2all": 28328,
+   "cx_all2all": 10839,
+   "depth_heavyhex": 57862,
+   "cx_heavyhex": 42458,
+   "transpile_s": 1.0542054176330566,
+   "mc_gates": 472
+  },
+  "16x16": {
+   "qubits": 16,
+   "mcx": 2217,
+   "controls": 8,
+   "depth_all2all": 182034,
+   "cx_all2all": 69593,
+   "depth_heavyhex": null,
+   "cx_heavyhex": null,
+   "transpile_s": 3.898989200592041,
+   "mc_gates": 2218
+  }
+ },
+ "noisy": {
+  "2x2|p2=0.0": {
+   "encrypt": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 211,
+    "shots": 2048,
+    "sim_s": 0.015007257461547852
+   },
+   "roundtrip": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 326,
+    "shots": 2048,
+    "sim_s": 0.01400303840637207
+   }
+  },
+  "2x2|p2=0.001": {
+   "encrypt": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 211,
+    "shots": 2048,
+    "sim_s": 2.1471807956695557
+   },
+   "roundtrip": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 326,
+    "shots": 2048,
+    "sim_s": 3.05487322807312
+   }
+  },
+  "2x2|p2=0.005": {
+   "encrypt": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 211,
+    "shots": 2048,
+    "sim_s": 2.244114875793457
+   },
+   "roundtrip": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 326,
+    "shots": 2048,
+    "sim_s": 3.5016651153564453
+   }
+  },
+  "2x2|p2=0.01": {
+   "encrypt": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 211,
+    "shots": 2048,
+    "sim_s": 2.008101224899292
+   },
+   "roundtrip": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 326,
+    "shots": 2048,
+    "sim_s": 3.3711886405944824
+   }
+  },
+  "4x4|p2=0.0": {
+   "encrypt": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 1935,
+    "shots": 1024,
+    "sim_s": 0.13135719299316406
+   },
+   "roundtrip": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 3396,
+    "shots": 1024,
+    "sim_s": 0.2065286636352539
+   }
+  },
+  "4x4|p2=0.001": {
+   "encrypt": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 1935,
+    "shots": 1024,
+    "sim_s": 31.150105476379395
+   },
+   "roundtrip": {
+    "pixel_acc": 62.5,
+    "bit_acc": 91.40625,
+    "cx": 3396,
+    "shots": 1024,
+    "sim_s": 54.65382981300354
+   }
+  },
+  "4x4|p2=0.005": {
+   "encrypt": {
+    "pixel_acc": 0.0,
+    "bit_acc": 49.21875,
+    "cx": 1935,
+    "shots": 1024,
+    "sim_s": 31.09817886352539
+   },
+   "roundtrip": {
+    "pixel_acc": 0.0,
+    "bit_acc": 49.21875,
+    "cx": 3396,
+    "shots": 1024,
+    "sim_s": 56.40861701965332
+   }
+  },
+  "4x4|p2=0.01": {
+   "encrypt": {
+    "pixel_acc": 0.0,
+    "bit_acc": 54.6875,
+    "cx": 1935,
+    "shots": 1024,
+    "sim_s": 32.28557467460632
+   },
+   "roundtrip": {
+    "pixel_acc": 0.0,
+    "bit_acc": 48.4375,
+    "cx": 3396,
+    "shots": 1024,
+    "sim_s": 57.08828282356262
+   }
+  },
+  "8x8|p2=0.0": {
+   "encrypt": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 10839,
+    "shots": 4096,
+    "sim_s": 1.4811832904815674
+   },
+   "roundtrip": {
+    "pixel_acc": 100.0,
+    "bit_acc": 100.0,
+    "cx": 18832,
+    "shots": 4096,
+    "sim_s": 2.8467342853546143
+   }
+  }
+ },
+ "mcx_cost": {
+  "2": 6,
+  "3": 14,
+  "4": 36,
+  "5": 82,
+  "6": 122,
+  "7": 170,
+  "8": 226,
+  "9": 290,
+  "10": 362,
+  "11": 442,
+  "12": 530,
+  "13": 626,
+  "14": 730
+ },
+ "extrapolation_128": {
+  "qubits": 22,
+  "mcx": 126743,
+  "cx_per_mcx": 730,
+  "cx_estimate": 92522390,
+  "shots_for_readout_lower_bound": 16384
+ }
+}

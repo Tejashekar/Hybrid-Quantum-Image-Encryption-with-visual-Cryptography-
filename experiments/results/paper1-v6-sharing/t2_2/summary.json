@@ -1,0 +1,70 @@
+{
+ "metadata": {
+  "captured": "2026-11-19T09:34:07Z",
+  "git_head": "c578f8f7f7c9eb2988f70016202e04c89f0690a2",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "images": 29,
+  "keys": "public SHA-256 test keys from paper2_evaluation.test_key(index)"
+ },
+ "summary": {
+  "(2,2)": {
+   "images": 29,
+   "subsets": 29,
+   "subsets_exact": 29,
+   "kminus1_forged_rejected": 87,
+   "kminus1_trials": 87,
+   "tamper_trials": 290,
+   "tamper_rejected": 290,
+   "substitution_trials": 28,
+   "substitution_rejected": 28,
+   "pixel_values_possible_with_k_minus_1": {
+    "mean": 256.0,
+    "min": 256.0,
+    "max": 256.0,
+    "median": 256.0
+   },
+   "share_entropy": {
+    "mean": 7.988702790127906,
+    "min": 7.9858113209955,
+    "max": 7.990689043225288,
+    "median": 7.988755786224107
+   },
+   "share_corr_plain_abs": {
+    "mean": 0.006330686367046639,
+    "min": 0.00042251037655271324,
+    "max": 0.026417318096473536,
+    "median": 0.005431816222498062
+   },
+   "share_corr_cipher_abs": {
+    "mean": 0.006121817621026194,
+    "min": 9.299143034293396e-06,
+    "max": 0.0194764494653938,
+    "median": 0.004804741127678775
+   },
+   "share_adj_corr_h_abs": {
+    "mean": 0.007351569216584686,
+    "min": 0.00012553167734543106,
+    "max": 0.023186130357911703,
+    "median": 0.005737675896679201
+   },
+   "share_ms": {
+    "mean": 27.82744868966151,
+    "min": 23.1674910000379,
+    "max": 36.22202100001459,
+    "median": 24.67376200002036
+   },
+   "reconstruct_ms": {
+    "mean": 29.46811551724154,
+    "min": 25.240238000037607,
+    "max": 39.02561600000354,
+    "median": 27.695983999990403
+   },
+   "reject_exception_types": [
+    "ValueError: ciphertext authentication failed; check the secret key and a"
+   ],
+   "storage_bytes_per_share": 16384,
+   "storage_expansion_vs_ciphertext": 2
+  }
+ }
+}
